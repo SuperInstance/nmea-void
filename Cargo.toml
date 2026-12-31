@@ -1,0 +1,21 @@
+[package]
+name = "nmea-void"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+license = "MIT OR Apache-2.0"
+description = "Name VOID when a lifted NMEA measurement is marked invalid."
+readme = "README.md"
+repository = "https://github.com/SuperInstance/nmea-void"
+homepage = "https://github.com/SuperInstance/nmea-void"
+keywords = ["nmea", "void", "status"]
+categories = ["science"]
+
+[lib]
+name = "nmea_void"
+path = "src/lib.rs"
+
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
