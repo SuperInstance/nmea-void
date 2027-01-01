@@ -1,5 +1,7 @@
 # nmea-void
 
+[Source](https://github.com/SuperInstance/nmea-void) · [API docs](https://docs.rs/nmea-void) · [crates.io](https://crates.io/crates/nmea-void)
+
 `nmea-void` names VOID when a lifted NMEA measurement is marked invalid. Status `V` or `no_fix` true is VOID. Status `A` with `no_fix` not true is LIVE. Disagreeing inputs are a refusal. Missing status and missing `no_fix` is a refusal, not VOID.
 
 This crate does not parse NMEA. The caller lifts first and passes status facts. A rejected lift is out of scope: the caller must not pass a reject as VOID.
@@ -9,6 +11,10 @@ VOID stays distinct from quiet, not-reporting, reject, and a missing sentence. `
 This is an independent crate. It has no dependencies.
 
 ## Install
+
+```sh
+cargo add nmea-void
+```
 
 The library name is `nmea_void`. The crate is independent.
 
@@ -37,7 +43,7 @@ match classify(Some("V"), None) {
 | `classify(None, Some(true))` | `Ok(Verdict::Void)` |
 | `classify(Some("V"), Some(true))` | `Ok(Verdict::Void)` |
 
-Local working-tree `nmea-lift` on RMC status `V` emits `rmc_status` `V` and omits position, speed, and course. Local `nmea-course` emits `gll_status`. Local `nmea-mwv` emits `mwv_status`. Status `V` omits the measurement facts. Local working-tree `nmea-lift` on GGA quality 0 emits `no_fix`. This crate consumes those facts. It does not lift the sentences.
+Published `nmea-lift` 0.1.3 on RMC status `V` emits `rmc_status` `V` and omits position, speed, and course. Published `nmea-course` 0.1.0 emits `gll_status`. Published `nmea-mwv` 0.1.0 emits `mwv_status`. Status `V` omits the measurement facts. Published `nmea-lift` 0.1.3 on GGA quality 0 emits `no_fix`. This crate consumes those facts. It does not lift the sentences.
 
 ## Level 2 — refusals
 
@@ -64,7 +70,7 @@ This crate does not call a lifter. It does not call `honest-silence`.
 
 ## Level 4 — what a successful VOID does not prove
 
-`Ok(Verdict::Void)` shows that a lifted status letter was `V`, or that `no_fix` was true, and that those inputs did not disagree. It does not show that the talker is dead. It does not show that a sentence was missing. It does not show that a checksum failed. It does not show that published `nmea-lift` 0.1.2 lifts RMC. It is not a safety certificate.
+`Ok(Verdict::Void)` shows that a lifted status letter was `V`, or that `no_fix` was true, and that those inputs did not disagree. It does not show that the talker is dead. It does not show that a sentence was missing. It does not show that a checksum failed. Published `nmea-lift` 0.1.3 lifts RMC. A VOID result does not show which lifter produced the status fact. It is not a safety certificate.
 
 VOID is not NOT-REPORTING. VOID is not UNCHANGED-CERTIFIED. A missing frame is not status `V`.
 
@@ -77,6 +83,13 @@ The tests name RMC `V`, GLL `V`, and MWV `V` as VOID, name `no_fix` as VOID, nam
 3. On a refusal, emit neither VOID nor LIVE.
 4. Do not treat VOID as quiet, not-reporting, reject, or a missing sentence.
 5. Read [docs/guide.md](docs/guide.md) for the four arrivals and [docs/agents.md](docs/agents.md) for the call contract.
+
+## Related crates
+
+- [`nmea-lift`](https://crates.io/crates/nmea-lift): emits `rmc_status` and `no_fix`
+- [`nmea-course`](https://crates.io/crates/nmea-course): emits `gll_status`
+- [`nmea-mwv`](https://crates.io/crates/nmea-mwv): emits `mwv_status`
+- [`honest-silence`](https://crates.io/crates/honest-silence): names a source that stopped reporting
 
 ## License
 

@@ -2,7 +2,7 @@
 
 ## Why VOID is a separate name
 
-A lifted NMEA sentence can arrive and still mark the measurement invalid. RMC, GLL, and MWV use status `V`. GGA quality 0 emits `no_fix`. Local lifters then omit the measurement facts. That arrival is VOID.
+A lifted NMEA sentence can arrive and still mark the measurement invalid. RMC, GLL, and MWV use status `V`. GGA quality 0 emits `no_fix`. The lifter then omits the measurement facts. That arrival is VOID. Published `nmea-lift` 0.1.3 lifts RMC.
 
 VOID is not the same as a quiet stream, a dead stream, a rejected sentence, or a missing sentence. `nmea-void` names VOID and LIVE from lifted status facts. It does not parse NMEA. The caller lifts first.
 
@@ -28,9 +28,9 @@ Do not merge these four:
 
 ## Lifted facts this crate consumes
 
-Local working-tree `nmea-lift` on RMC status `V` emits `rmc_status` `V` and omits position, speed, and course. Local `nmea-course` emits `gll_status`. Local `nmea-mwv` emits `mwv_status`. Status `V` omits the measurement facts.
+Published `nmea-lift` 0.1.3 on RMC status `V` emits `rmc_status` `V` and omits position, speed, and course. Published `nmea-course` 0.1.0 emits `gll_status`. Published `nmea-mwv` 0.1.0 emits `mwv_status`. Status `V` omits the measurement facts.
 
-Local working-tree `nmea-lift` on GGA quality 0 emits `no_fix` and omits position.
+Published `nmea-lift` 0.1.3 on GGA quality 0 emits `no_fix` and omits position.
 
 This crate consumes those facts:
 
@@ -42,7 +42,7 @@ assert_eq!(classify(None, Some(true)), Ok(Verdict::Void));
 assert_eq!(classify(Some("A"), Some(false)), Ok(Verdict::Live));
 ```
 
-Published `nmea-lift` 0.1.2 still lacks RMC. A local working-tree lift of RMC is not the published crate contract.
+Published `nmea-lift` 0.1.3 lifts RMC. A lift of RMC status `V` still has to match the lifter the caller actually linked.
 
 ## Classification rules
 
@@ -62,7 +62,7 @@ Status `V` or `no_fix` true is VOID. Status `A` with `no_fix` false is LIVE. Sta
 
 ## Worked RMC void
 
-Local lift of an RMC sentence with status `V` yields `rmc_status` `V` and no `lat_e4min`, `lon_e4min`, `sog_milliknots`, or `cog_e1deg`.
+Published `nmea-lift` 0.1.3 lift of an RMC sentence with status `V` yields `rmc_status` `V` and no `lat_e4min`, `lon_e4min`, `sog_milliknots`, or `cog_e1deg`.
 
 ```rust
 use nmea_void::{classify, Verdict};
