@@ -62,7 +62,7 @@ A successful VOID does not prove that a sentence was missing.
 
 A successful VOID does not prove that a checksum was bad. A bad checksum is a reject. The caller must not pass a reject as VOID.
 
-A local working-tree lift of RMC status `V` does not prove that published `nmea-lift` 0.1.2 lifts RMC. Published `nmea-lift` 0.1.2 still lacks RMC.
+Published `nmea-lift` 0.1.3 lifts RMC. A lift of RMC status `V` from a different build does not prove that the published facts were produced.
 
 VOID is not a safety certificate. LIVE is not a safety certificate.
 
