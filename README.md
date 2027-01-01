@@ -1,5 +1,7 @@
 # nmea-void
 
+[Source](https://github.com/SuperInstance/nmea-void) · [API docs](https://docs.rs/nmea-void) · [crates.io](https://crates.io/crates/nmea-void)
+
 `nmea-void` names VOID when a lifted NMEA measurement is marked invalid. Status `V` or `no_fix` true is VOID. Status `A` with `no_fix` not true is LIVE. Disagreeing inputs are a refusal. Missing status and missing `no_fix` is a refusal, not VOID.
 
 This crate does not parse NMEA. The caller lifts first and passes status facts. A rejected lift is out of scope: the caller must not pass a reject as VOID.
@@ -9,6 +11,10 @@ VOID stays distinct from quiet, not-reporting, reject, and a missing sentence. `
 This is an independent crate. It has no dependencies.
 
 ## Install
+
+```sh
+cargo add nmea-void
+```
 
 The library name is `nmea_void`. The crate is independent.
 
@@ -77,6 +83,13 @@ The tests name RMC `V`, GLL `V`, and MWV `V` as VOID, name `no_fix` as VOID, nam
 3. On a refusal, emit neither VOID nor LIVE.
 4. Do not treat VOID as quiet, not-reporting, reject, or a missing sentence.
 5. Read [docs/guide.md](docs/guide.md) for the four arrivals and [docs/agents.md](docs/agents.md) for the call contract.
+
+## Related crates
+
+- [`nmea-lift`](https://crates.io/crates/nmea-lift): emits `rmc_status` and `no_fix`
+- [`nmea-course`](https://crates.io/crates/nmea-course): emits `gll_status`
+- [`nmea-mwv`](https://crates.io/crates/nmea-mwv): emits `mwv_status`
+- [`honest-silence`](https://crates.io/crates/honest-silence): names a source that stopped reporting
 
 ## License
 
