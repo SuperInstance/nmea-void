@@ -60,6 +60,17 @@ Status `V` or `no_fix` true is VOID. Status `A` with `no_fix` false is LIVE. Sta
 | absent | false | refusal: missing status |
 | absent | absent | refusal: missing facts |
 
+## GGA
+
+GGA sends a quality number in place of a status letter. `classify` can name its void, through `no_fix`, but has no way to name its fix. Use `classify_quality`:
+
+```rust
+use nmea_void::{classify_quality, Verdict};
+
+assert_eq!(classify_quality(1), Ok(Verdict::Live)); // GPS fix
+assert_eq!(classify_quality(6), Ok(Verdict::Void)); // dead reckoning
+```
+
 ## Worked RMC void
 
 Published `nmea-lift` 0.1.3 lift of an RMC sentence with status `V` yields `rmc_status` `V` and no `lat_e4min`, `lon_e4min`, `sog_milliknots`, or `cog_e1deg`.

@@ -45,6 +45,21 @@ match classify(Some("V"), None) {
 
 Published `nmea-lift` 0.1.3 on RMC status `V` emits `rmc_status` `V` and omits position, speed, and course. Published `nmea-course` 0.1.0 emits `gll_status`. Published `nmea-mwv` 0.1.0 emits `mwv_status`. Status `V` omits the measurement facts. Published `nmea-lift` 0.1.3 on GGA quality 0 emits `no_fix`. This crate consumes those facts. It does not lift the sentences.
 
+### GGA: use the quality number
+
+GGA has no status letter. Since 0.1.2, pass its `fix_quality` to `classify_quality`:
+
+| `classify_quality(q)` | Result |
+|---|---|
+| 1 to 5: GPS, differential, PPS, RTK, float RTK | `Ok(Verdict::Live)` |
+| 0: no fix | `Ok(Verdict::Void)` |
+| 6, 7, 8: estimated, typed in by hand, simulator | `Ok(Verdict::Void)` |
+| anything else | `Err(UnknownQuality(q))` |
+
+Qualities 6 to 8 come with a position that no satellite measured. NMEA gives RMC status `V` in those modes, so this crate treats GGA the same way.
+
+If a boat sends both RMC and GGA, classify each and decide what you do when they differ.
+
 ## Level 2 — refusals
 
 | Call | Result |
@@ -54,6 +69,8 @@ Published `nmea-lift` 0.1.3 on RMC status `V` emits `rmc_status` `V` and omits p
 | `classify(Some("V"), Some(false))` | `Err(VoidError::Disagree)` |
 | `classify(Some("A"), Some(true))` | `Err(VoidError::Disagree)` |
 | `classify(Some("X"), None)` | `Err(VoidError::UnknownStatus)` |
+
+`classify(None, Some(false))` is what a good GGA sentence looks like to this call: use `classify_quality` for it.
 
 Missing status and missing `no_fix` is a refusal, not VOID. A missing sentence is not VOID. A bad checksum is a reject, not VOID.
 

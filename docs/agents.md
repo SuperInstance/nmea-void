@@ -6,6 +6,7 @@
 - `status` is `Some("A")` or `Some("V")` when `rmc_status`, `gll_status`, or `mwv_status` was emitted
 - `no_fix` is `Some(true)` when a `no_fix` fact was emitted
 - Pass `None` for a fact that was absent
+- `classify_quality(quality: i64) -> Result<Verdict, UnknownQuality>` for GGA, from the `fix_quality` fact
 - `Verdict::Void` and `Verdict::Live`
 - `Verdict::code()` returns `VOID` or `LIVE`
 
@@ -24,6 +25,8 @@ A rejected lift is out of scope. Do not pass a reject as VOID.
 | status `V` | VOID |
 | `no_fix` true | VOID |
 | status `A`, `no_fix` false or absent | LIVE |
+| GGA `fix_quality` 1 to 5 | LIVE |
+| GGA `fix_quality` 0, 6, 7, 8 | VOID |
 
 On VOID, do not read omitted measurement facts as live values.
 
@@ -35,6 +38,7 @@ On VOID, do not read omitted measurement facts as live values.
 | `VoidError::MissingStatus` | status was absent and `no_fix` was false. Not LIVE. Not VOID. |
 | `VoidError::Disagree` | status `V` with `no_fix` false, or status `A` with `no_fix` true |
 | `VoidError::UnknownStatus` | status letter was not `A` or `V` |
+| `UnknownQuality` | GGA quality was not 0 through 8 |
 
 On any error, emit neither VOID nor LIVE. Do not retry missing facts as VOID. Do not treat a refusal as NOT-REPORTING.
 
