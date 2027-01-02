@@ -101,6 +101,8 @@ impl std::error::Error for VoidError {}
 /// [`VoidError::Disagree`]. Missing status and missing `no_fix` return
 /// [`VoidError::MissingFacts`], not VOID.
 ///
+/// For a GGA sentence use [`classify_quality`].
+///
 /// A rejected lift is out of scope. The caller must not pass a reject as
 /// VOID.
 pub fn classify(status: Option<&str>, no_fix: Option<bool>) -> Result<Verdict, VoidError> {
@@ -117,6 +119,45 @@ pub fn classify(status: Option<&str>, no_fix: Option<bool>) -> Result<Verdict, V
         (Some(true), _) | (_, Some(true)) => Ok(Verdict::Void),
         (Some(false), Some(false) | None) => Ok(Verdict::Live),
         (None, Some(false)) => Err(VoidError::MissingStatus),
+    }
+}
+
+/// A GGA fix quality number outside 0 through 8. Neither LIVE nor VOID.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct UnknownQuality(pub i64);
+
+impl fmt::Display for UnknownQuality {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "unknown GGA fix quality {}", self.0)
+    }
+}
+
+impl std::error::Error for UnknownQuality {}
+
+/// Classify a GGA sentence from its `fix_quality` fact.
+///
+/// GGA carries a quality number and no status letter, so [`classify`] can
+/// name its void but never its fix.
+///
+/// Qualities 1 through 5 are satellite fixes and are [`Verdict::Live`].
+/// Quality 0 is no fix. Qualities 6, 7, and 8 are estimated, typed in by hand,
+/// and simulated: a position was sent, but no satellite measured it. Those are
+/// [`Verdict::Void`], matching RMC, where NMEA sets status `V` for the
+/// estimated, manual, and simulator modes.
+///
+/// ```
+/// use nmea_void::{classify_quality, Verdict};
+///
+/// assert_eq!(classify_quality(1), Ok(Verdict::Live));
+/// assert_eq!(classify_quality(0), Ok(Verdict::Void));
+/// assert_eq!(classify_quality(8), Ok(Verdict::Void)); // simulator
+/// assert!(classify_quality(9).is_err());
+/// ```
+pub const fn classify_quality(quality: i64) -> Result<Verdict, UnknownQuality> {
+    match quality {
+        1..=5 => Ok(Verdict::Live),
+        0 | 6..=8 => Ok(Verdict::Void),
+        other => Err(UnknownQuality(other)),
     }
 }
 
